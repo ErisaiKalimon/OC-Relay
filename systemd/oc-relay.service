@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenCode Free Relay (Bun)
+After=network.target
+
+[Service]
+Type=simple
+User=ocrelay
+Group=ocrelay
+WorkingDirectory=/opt/oc-relay
+ExecStart=/usr/local/bin/bun /opt/oc-relay/server.js
+Environment=OC_RELAY_PORT=20201
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

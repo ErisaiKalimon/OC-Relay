@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare WARP egress proxy (usque HTTP CONNECT, free)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/warp
+ExecStart=/opt/warp/usque http-proxy --config /opt/warp/config.json -b 127.0.0.1 -p 1081 -S
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

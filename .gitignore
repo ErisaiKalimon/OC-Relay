@@ -1,0 +1,6 @@
+relay/sessions.json
+relay/relay.log
+relay/tls/
+*.bak
+*.tmp
+.DS_Store
