@@ -3,7 +3,7 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5e9,100:6366f1&height=130&section=header&text=OC-Relay&fontSize=44&fontColor=ffffff&animation=fadeIn&fontAlignY=42&desc=OpenCode%20Free%20Unlimited%20via%209Router&descAlign=50&descAlignY=64&descSize=16" width="100%" alt="OC-Relay banner"/>
 
 <a href="https://github.com/ErisaiKalimon/OC-Relay">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=2600&pause=900&color=38BDF8&center=true&vCenter=true&width=720&lines=OpenCode+Free+tanpa+FreeUsageLimitError;Auto-mint+sesi+baru+lewat+OpenCode+CLI+resmi;9Router+%2B+Bun+Relay%2C+tinggal+pasang+dan+pakai;Installer+otomatis+untuk+VPS+Ubuntu" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=2600&pause=900&color=38BDF8&center=true&vCenter=true&width=720&lines=OpenCode+Free+tanpa+FreeUsageLimitError;Auto-mint+sesi+baru+lewat+OpenCode+CLI+resmi;9Router+%2B+Bun+Relay%2C+tinggal+pasang+dan+pakai;Mode+manual+dan+auto+installer+untuk+VPS+Ubuntu" alt="Typing SVG" />
 </a>
 
 <br/>
@@ -119,6 +119,8 @@ sequenceDiagram
 
 ## 🚀 Instalasi
 
+Tersedia **dua opsi**: mode **manual (dipandu)** dan mode **auto installer (satu perintah)**. Keduanya memakai engine yang sama dan aman dijalankan ulang. Di awal install, kamu akan ditanya sekali apakah perlu memasang fallback WARP: jawab `Y` (ya) atau `N` (tidak, default).
+
 ### 1. Clone repo (repo ini private)
 
 ```bash
@@ -128,17 +130,31 @@ cd OC-Relay
 
 > Tanpa PAT: download ZIP lewat browser → upload & extract di VPS → masuk ke foldernya.
 
-### 2. Jalankan installer
+### 2. Pilih mode instalasi
+
+#### Opsi A — Manual (dipandu langkah demi langkah)
 
 ```bash
-sudo bash install.sh
+sudo bash install-manual.sh
 ```
 
-Dengan fallback WARP (opsional):
+- Cukup **satu perintah**.
+- Ditanya pilihan WARP `[Y/N]` sekali (default `N`), lalu installer menampilkan setiap tahap dan **menunggu ENTER** sebelum menjalankan tahap tersebut.
+- Cocok untuk pemasangan pertama atau jika ingin melihat proses tiap tahap.
+- Setara dengan: `sudo bash install.sh --manual`.
+
+#### Opsi B — Auto installer (satu perintah)
 
 ```bash
-sudo bash install.sh --with-warp
+sudo bash auto-install.sh
 ```
+
+- Cukup **satu perintah**.
+- Ditanya pilihan WARP `[Y/N]` sekali di awal (default `N`); setelah itu semua tahap berjalan otomatis tanpa konfirmasi.
+- Setara dengan: `sudo bash install.sh --auto`.
+- `sudo bash install.sh` tetap didukung dan default-nya adalah mode **auto**.
+
+> Tidak perlu flag tambahan. Pilihan WARP cukup dijawab `Y` atau `N` saat ditanya.
 
 ### 3. Catat output installer
 
@@ -146,8 +162,9 @@ Installer akan menampilkan:
 
 ```text
 ============================================================
-  INSTALL COMPLETE
+  INSTALL COMPLETE (auto)
 ============================================================
+  Mode     : auto
   oc-relay : active
   9router  : active
   opencode CLI : /opt/octest/.opencode/bin/opencode
@@ -159,6 +176,8 @@ Installer akan menampilkan:
 Simpan **API Key** dan **Endpoint** tersebut.
 
 ### Apa yang dilakukan installer?
+
+Kedua mode menjalankan tahap yang sama; bedanya, mode **manual** berhenti dan menunggu ENTER sebelum tiap tahap, sedangkan mode **auto** hanya bertanya WARP `[Y/N]` sekali lalu lanjut terus.
 
 1. Install paket dasar (`curl`, `unzip`, `ca-certificates`, `git`, `python3`, `xz-utils`, `jq`).
 2. Install **Node.js 20** (jika belum ada / versi < 20.18).
@@ -241,12 +260,16 @@ Model berikut otomatis didaftarkan installer ke 9Router:
 
 1. **Repo ini private** — clone di VPS baru butuh PAT, atau download ZIP lewat browser.
 2. **Jangan bagikan API key 9Router** — siapa pun yang punya key + akses port `20128` bisa memakai 9Router-mu.
-3. **Setelah update 9Router** (`npm update -g 9router`), **wajib jalankan ulang** `sudo bash install.sh` agar chunk baru dipatch lagi. Cek cepat:
+3. **Setelah update 9Router** (`npm update -g 9router`), **wajib jalankan ulang installer** agar chunk baru dipatch lagi:
+   ```bash
+   sudo bash auto-install.sh
+   ```
+   (atau `sudo bash install-manual.sh` bila ingin mode dipandu). Cek cepat:
    ```bash
    grep -l '127.0.0.1:20201' /usr/lib/node_modules/9router/app/.next-cli-build/server/chunks/*.js
    ```
    Harus muncul minimal 3 file (`3445.js`, `9454.js`, `9522.js`).
-4. **Port `20128` harus terbuka** di firewall VPS dan panel cloud (installer otomatis `ufw allow 20128/tcp` jika ufw aktif).
+4. **Port `20128` harus terbuka** di firewall VPS dan panel cloud (kedua mode installer otomatis `ufw allow 20128/tcp` jika ufw aktif).
 5. **OpenCode CLI di `/opt/octest` wajib ada** — dipakai untuk mint sesi baru. Jika dihapus, auto-mint berhenti (relay tetap jalan dengan sesi yang tersisa).
 6. **Jangan hapus `/opt/oc-relay/sessions.json`** kecuali ingin reset pool. File ini menyimpan statistik sesi yang sudah valid.
 7. **File rahasia tidak ikut repo**: `sessions.json`, `relay.log`, `tls/`, backup chunk. Jangan pernah commit file tersebut.
@@ -354,7 +377,7 @@ systemctl restart oc-relay
 
 | Gejala | Penyebab Umum | Solusi |
 | --- | --- | --- |
-| Masih langsung kena `FreeUsageLimitError` dari upstream | Chunk 9Router belum dipatch (mis. setelah update) | Jalankan ulang `sudo bash install.sh`, cek dengan `grep -l '127.0.0.1:20201' /usr/lib/node_modules/9router/app/.next-cli-build/server/chunks/*.js` |
+| Masih langsung kena `FreeUsageLimitError` dari upstream | Chunk 9Router belum dipatch (mis. setelah update) | Jalankan ulang `sudo bash auto-install.sh` (atau `install-manual.sh`), cek dengan `grep -l '127.0.0.1:20201' /usr/lib/node_modules/9router/app/.next-cli-build/server/chunks/*.js` |
 | `oc-relay` gagal start | Port `20201` terpakai / `bun` tidak ada | Cek `journalctl -u oc-relay -n 50`, pastikan `/usr/local/bin/bun` ada |
 | 9Router tidak bisa diakses dari Windows | Port `20128` diblok firewall / 9Router bind lokal | `ufw allow 20128/tcp`, cek panel cloud, cek `ss -lntp \| grep 20128` |
 | Pool sesi tidak bertambah | CLI tidak ada / gagal jalan / tidak ada koneksi | Cek versi CLI, lihat baris `cli-mint` di `/opt/oc-relay/relay.log` |
@@ -380,7 +403,9 @@ systemctl start oc-relay
 
 ```text
 OC-Relay/
-├── install.sh                    # Auto installer Ubuntu (idempoten)
+├── auto-install.sh               # Opsi B: auto installer (satu perintah, tanya WARP Y/N sekali)
+├── install-manual.sh             # Opsi A: installer manual/dipandu (ENTER tiap tahap)
+├── install.sh                    # Engine installer (flag: --auto | --manual | --with-warp)
 ├── relay/
 │   ├── server.js                 # Relay Bun: pool sesi, auto-mint, cooldown, fallback
 │   └── official.json             # Template body resmi OpenCode CLI
@@ -419,13 +444,13 @@ Tidak. `oc-relay.service` dan `9router.service` sudah `enabled` dan otomatis sta
 <details>
 <summary><b>Apakah WARP wajib?</b></summary>
 
-Tidak. WARP hanya fallback opsional (`--with-warp`). Jalur utama adalah IP VPS direct. Saat pengujian, IP WARP dan proxy publik justru selalu mendapat 429.
+Tidak. WARP hanya fallback opsional. Saat instalasi, pertanyaan `[Y/N]` akan muncul dan default-nya **N** (tidak). Jalur utama adalah IP VPS direct. Saat pengujian, IP WARP dan proxy publik justru selalu mendapat 429.
 </details>
 
 <details>
 <summary><b>Bagaimana cara migrasi ke VPS baru?</b></summary>
 
-Clone repo di VPS baru (pakai PAT), jalankan `sudo bash install.sh`, lalu update `baseURL` di OpenCode Windows ke IP VPS baru. API key baru akan dicetak installer (atau bisa memakai key lama dari VPS sebelumnya jika ingin menyalin database 9Router).
+Clone repo di VPS baru (pakai PAT), jalankan `sudo bash auto-install.sh` (atau `install-manual.sh`), lalu update `baseURL` di OpenCode Windows ke IP VPS baru. API key baru akan dicetak installer (atau bisa memakai key lama dari VPS sebelumnya jika ingin menyalin database 9Router).
 </details>
 
 <details>
@@ -443,7 +468,7 @@ Aman. Semua komponen berjalan dari `/opt/oc-relay`, `/opt/octest`, `/usr/lib/nod
 **Dibuat untuk OpenCode + 9Router · Gratis · Otomatis · Siap pakai**
 
 <a href="https://github.com/ErisaiKalimon/OC-Relay">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=16&duration=3000&pause=1000&color=94A3B8&center=true&vCenter=true&width=520&lines=Terima+kasih+sudah+menggunakan+OC-Relay;Jalankan+install.sh+dan+langsung+pakai+%F0%9F%9A%80" alt="Footer typing" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=16&duration=3000&pause=1000&color=94A3B8&center=true&vCenter=true&width=520&lines=Terima+kasih+sudah+menggunakan+OC-Relay;Pilih+mode+manual+atau+auto+installer+%F0%9F%9A%80" alt="Footer typing" />
 </a>
 
 </div>
