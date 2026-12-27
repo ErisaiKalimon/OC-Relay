@@ -38,6 +38,10 @@ cd OC-Relay
 sudo bash install.sh
 ```
 
+> Repo ini **private**. Untuk clone di VPS baru, gunakan Personal Access Token (PAT) GitHub saat diminta password:
+> `git clone https://<username>:<PAT>@github.com/ErisaiKalimon/OC-Relay.git`
+> Alternatif: download ZIP repo lewat browser, upload & extract di VPS, lalu jalankan `sudo bash install.sh` dari foldernya.
+
 Opsional dengan fallback WARP:
 
 ```bash
